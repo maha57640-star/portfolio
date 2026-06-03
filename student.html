@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Management System</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.student-container{
+
+max-width:1000px;
+
+margin:80px auto;
+
+padding:30px;
+
+background:rgba(255,255,255,0.08);
+
+backdrop-filter:blur(15px);
+
+border-radius:20px;
+
+}
+
+.form-control{
+
+margin-bottom:15px;
+
+}
+
+table{
+
+width:100%;
+
+margin-top:20px;
+
+border-collapse:collapse;
+
+}
+
+th{
+
+background:#2563eb;
+
+padding:12px;
+
+}
+
+td{
+
+padding:12px;
+
+background:#1e293b;
+
+border-bottom:1px solid #334155;
+
+}
+
+.action-btn{
+
+padding:6px 12px;
+
+border:none;
+
+border-radius:8px;
+
+cursor:pointer;
+
+margin-right:5px;
+
+}
+
+.edit-btn{
+background:#f59e0b;
+color:white;
+}
+
+.delete-btn{
+background:#ef4444;
+color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="student-container">
+
+<h1 class="text-center mb-4">
+Student Management System
+</h1>
+
+<div class="section-card">
+
+<h3>Add Student</h3>
+
+<input
+type="text"
+id="studentName"
+class="form-control"
+placeholder="Student Name">
+
+<input
+type="text"
+id="studentDept"
+class="form-control"
+placeholder="Department">
+
+<br>
+
+<button
+class="btn btn-primary"
+onclick="addStudent()">
+
+Add Student
+
+</button>
+
+</div>
+
+<div class="section-card">
+
+<h3>Search Student</h3>
+
+<input
+type="text"
+id="searchInput"
+class="form-control"
+placeholder="Search Student"
+onkeyup="searchStudent()">
+
+</div>
+
+<div class="section-card">
+
+<h3>Student Records</h3>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Name</th>
+<th>Department</th>
+<th>Actions</th>
+</tr>
+
+</thead>
+
+<tbody id="studentTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+<thead>
+
+<tr>
+
+<th>Name</th>
+<th>Department</th>
+<th>Actions</th>
+
+</tr>
+
+</thead>
+
+<tbody id="studentTable">
+
+</tbody>
+
+</table>
+
+<br>
+
+<a href="index.html"
+class="btn btn-success">
+
+Back Home
+
+</a>
+
+</div>
+
+<script>
+
+let students =
+JSON.parse(
+localStorage.getItem("students")
+) || [];
+
+let editIndex = -1;
+
+function saveData(){
+
+localStorage.setItem(
+"students",
+JSON.stringify(students)
+);
+
+}
+
+function displayStudents(data = students){
+
+const table =
+document.getElementById("studentTable");
+
+table.innerHTML = "";
+
+data.forEach((student)=>{
+
+const originalIndex =
+students.findIndex(
+s => s.name === student.name &&
+s.dept === student.dept
+);
+
+table.innerHTML += `
+
+<tr>
+
+<td>${student.name}</td>
+
+<td>${student.dept}</td>
+
+<td>
+
+<button
+class="action-btn edit-btn"
+onclick="editStudent(${originalIndex})">
+
+Edit
+
+</button>
+
+<button
+class="action-btn delete-btn"
+onclick="deleteStudent(${originalIndex})">
+
+Delete
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+function addStudent(){
+
+const name =
+document.getElementById("studentName").value;
+
+const dept =
+document.getElementById("studentDept").value;
+
+if(name === "" || dept === ""){
+
+alert("Please fill all fields");
+
+return;
+
+}
+
+if(editIndex === -1){
+
+students.push({
+name,
+dept
+});
+
+}
+else{
+
+students[editIndex] = {
+name,
+dept
+};
+
+editIndex = -1;
+
+}
+
+saveData();
+
+displayStudents();
+
+document.getElementById("studentName").value="";
+document.getElementById("studentDept").value="";
+
+}
+
+function editStudent(index){
+
+document.getElementById("studentName").value =
+students[index].name;
+
+document.getElementById("studentDept").value =
+students[index].dept;
+
+editIndex = index;
+
+}
+
+function deleteStudent(index){
+
+if(confirm("Delete Student?")){
+
+students.splice(index,1);
+
+saveData();
+
+displayStudents();
+
+}
+
+}
+
+function searchStudent(){
+
+const searchValue =
+document
+.getElementById("searchInput")
+.value
+.toLowerCase();
+
+const filtered =
+students.filter(student =>
+
+student.name
+.toLowerCase()
+.includes(searchValue)
+
+);
+
+displayStudents(filtered);
+
+}
+
+displayStudents();
+
+</script>
+
+</body>
+</html>

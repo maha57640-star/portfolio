@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Quiz Application</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.quiz-wrapper{
+
+max-width:800px;
+
+margin:100px auto;
+
+padding:30px;
+
+background:rgba(255,255,255,0.08);
+
+backdrop-filter:blur(15px);
+
+border-radius:20px;
+
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+
+}
+
+.progress{
+
+height:12px;
+
+border-radius:20px;
+
+overflow:hidden;
+
+background:#1e293b;
+
+margin-bottom:25px;
+
+}
+
+.progress-bar{
+
+height:100%;
+
+width:0%;
+
+background:#38bdf8;
+
+transition:.3s;
+
+}
+
+.question-number{
+
+margin-bottom:15px;
+
+opacity:.8;
+
+}
+
+.question{
+
+font-size:1.4rem;
+
+font-weight:600;
+
+margin-bottom:25px;
+
+}
+
+.option{
+
+padding:15px;
+
+margin:12px 0;
+
+border-radius:12px;
+
+background:#1e293b;
+
+cursor:pointer;
+
+transition:.3s;
+
+border:2px solid transparent;
+
+}
+
+.option:hover{
+
+background:#2563eb;
+
+}
+
+.option.selected{
+
+border:2px solid #38bdf8;
+
+}
+
+#result{
+
+display:none;
+
+text-align:center;
+
+}
+
+.score{
+
+font-size:2rem;
+
+font-weight:bold;
+
+margin:20px 0;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="quiz-wrapper">
+
+<div id="quiz-container">
+
+<div class="progress">
+
+<div class="progress-bar" id="progressBar"></div>
+
+</div>
+
+<div class="question-number" id="questionNumber"></div>
+
+<div class="question" id="question"></div>
+
+<div id="options"></div>
+
+<button
+class="btn btn-primary mt-3"
+id="nextBtn">
+
+Next Question
+
+</button>
+
+</div>
+
+<div id="result">
+
+<h1>Quiz Completed 🎉</h1>
+
+<div class="score" id="score"></div>
+
+<button
+class="btn btn-success"
+onclick="restartQuiz()">
+
+Restart Quiz
+
+</button>
+
+<a href="index.html"
+class="btn btn-primary">
+
+Back Home
+
+</a>
+
+</div>
+
+</div>
+
+<script>
+
+const quizData = [
+
+{
+question:"Which HTML tag is used for hyperlinks?",
+options:[
+"link;",
+"a;",
+"href;",
+"url;"
+],
+answer:"<a>"
+},
+
+{
+question:"What does CSS stand for?",
+options:[
+"Cascading Style Sheets",
+"Creative Style Sheets",
+"Colorful Style Syntax",
+"Computer Style Sheets"
+],
+answer:"Cascading Style Sheets"
+},
+
+{
+question:"Which company created JavaScript?",
+options:[
+"Google",
+"Microsoft",
+"Netscape",
+"Oracle"
+],
+answer:"Netscape"
+},
+
+{
+question:"Which symbol selects an ID in CSS?",
+options:[
+".",
+"#",
+"*",
+"@"
+],
+answer:"#"
+},
+
+{
+question:"Which keyword declares a variable?",
+options:[
+"int",
+"let",
+"define",
+"new"
+],
+answer:"let"
+},
+
+{
+question:"What is Bootstrap?",
+options:[
+"Database",
+"Framework",
+"Language",
+"Compiler"
+],
+answer:"Framework"
+},
+
+{
+question:"What does DOM stand for?",
+options:[
+"Document Object Model",
+"Data Object Model",
+"Display Object Method",
+"Digital Object Model"
+],
+answer:"Document Object Model"
+},
+
+{
+question:"Which method prints data in console?",
+options:[
+"print()",
+"console.log()",
+"echo()",
+"write()"
+],
+answer:"console.log()"
+},
+
+{
+question:"Which property changes text color?",
+options:[
+"font-color",
+"text-color",
+"color",
+"font-style"
+],
+answer:"color"
+},
+
+{
+question:"Which HTML tag inserts an image?",
+options:[
+"<image>",
+"<pic>",
+"<img>",
+"<src>"
+],
+answer:"<img>"
+}
+
+];
+
+let currentQuestion = 0;
+
+let score = 0;
+
+let selectedAnswer = "";
+
+const question =
+document.getElementById("question");
+
+const options =
+document.getElementById("options");
+
+const questionNumber =
+document.getElementById("questionNumber");
+
+const progressBar =
+document.getElementById("progressBar");
+
+function loadQuestion(){
+
+const q =
+quizData[currentQuestion];
+
+question.innerText =
+q.question;
+
+questionNumber.innerText =
+`Question ${currentQuestion+1} of ${quizData.length}`;
+
+progressBar.style.width =
+`${((currentQuestion)/quizData.length)*100}%`;
+
+options.innerHTML = "";
+
+q.options.forEach(option=>{
+
+const div =
+document.createElement("div");
+
+div.classList.add("option");
+
+div.innerText = option;
+
+div.onclick = ()=>{
+
+document
+.querySelectorAll(".option")
+.forEach(opt=>{
+
+opt.classList.remove("selected");
+
+});
+
+div.classList.add("selected");
+
+selectedAnswer = option;
+
+};
+
+options.appendChild(div);
+
+});
+
+}
+
+loadQuestion();
+
+document
+.getElementById("nextBtn")
+.addEventListener("click",()=>{
+
+if(selectedAnswer===""){
+
+alert("Select an answer");
+
+return;
+
+}
+
+if(
+selectedAnswer ===
+quizData[currentQuestion].answer
+){
+
+score++;
+
+}
+
+selectedAnswer="";
+
+currentQuestion++;
+
+if(currentQuestion < quizData.length){
+
+loadQuestion();
+
+}
+else{
+
+document
+.getElementById("quiz-container")
+.style.display="none";
+
+document
+.getElementById("result")
+.style.display="block";
+
+document
+.getElementById("score")
+.innerText=
+`Your Score : ${score}/${quizData.length}`;
+
+progressBar.style.width="100%";
+
+}
+
+});
+
+function restartQuiz(){
+
+location.reload();
+
+}
+
+</script>
+
+</body>
+</html>
